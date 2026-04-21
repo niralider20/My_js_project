@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My JS Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="script.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f5f7ff;
+  min-height: 100vh;
+  color: #333;
+}
+
+/* ---- TOP BAR ---- */
+.topbar {
+  background: #fff;
+  border-bottom: 2px solid #e8eaf6;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.topbar h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #333;
+  padding: 1rem 0;
+  margin-right: auto;
+}
+.topbar h1 span { color: #5c6bc0; }
+
+.nav-btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: #666;
+  transition: all 0.2s;
+}
+.nav-btn:hover { background: #f0f2ff; color: #5c6bc0; }
+.nav-btn.active {
+  background: #5c6bc0;
+  color: #fff;
+  border-color: #5c6bc0;
+}
+
+/* ---- MAIN LAYOUT ---- */
+.main {
+  max-width: 540px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* ---- PANEL ---- */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.app-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1.5px solid #e8eaf6;
+  overflow: hidden;
+}
+
+.app-header {
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1.5px solid #e8eaf6;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.app-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.app-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #222;
+}
+.app-header p {
+  font-size: 0.75rem;
+  color: #999;
+  font-weight: 500;
+}
+
+.app-body { padding: 1.5rem; }
+
+/* ---- accent colors per app ---- */
+#calc-panel  .app-icon { background: #fff3e0; }
+#quiz-panel  .app-icon { background: #e8f5e9; }
+#money-panel .app-icon { background: #e3f2fd; }
+#bday-panel  .app-icon { background: #fce4ec; }
+#word-panel  .app-icon { background: #f3e5f5; }
+
+/* shared input style */
+.field {
+  width: 100%;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.65rem 1rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  outline: none;
+  color: #333;
+  background: #fafafa;
+  transition: border-color 0.2s, background 0.2s;
+}
+.field:focus { border-color: #5c6bc0; background: #fff; }
+
+.btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.65rem 1.2rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.btn:hover { opacity: 0.88; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: #5c6bc0; color: #fff; width: 100%; }
+
+/* ==================== CALCULATOR ==================== */
+.calc-screen {
+  background: #1e1e2e;
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+  text-align: right;
+}
+.calc-expr  { font-size: 0.8rem; color: #888; min-height: 1.2em; word-break: break-all; }
+.calc-num   { font-size: 2rem; font-weight: 700; color: #fff; word-break: break-all; }
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.cb {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.9rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.12s, opacity 0.15s;
+  background: #f5f7ff;
+  color: #333;
+}
+.cb:active { transform: scale(0.91); }
+.cb.op  { background: #fff3e0; color: #e65100; }
+.cb.clr { background: #ffebee; color: #c62828; }
+.cb.del { background: #fce4ec; color: #ad1457; }
+.cb.eq  { background: #5c6bc0; color: #fff; grid-column: span 2; font-size: 1.1rem; }
+.cb.zero { grid-column: span 2; }
+
+/* ==================== QUIZ ==================== */
+.q-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 0.8rem;
+}
+.q-count { font-size: 0.78rem; font-weight: 600; color: #999; }
+.q-score-tag {
+  font-size: 0.75rem; font-weight: 700;
+  background: #e8f5e9; color: #2e7d32;
+  padding: 0.25rem 0.8rem;
+  border-radius: 50px;
+}
+
+.q-bar-bg { background: #e8eaf6; border-radius: 50px; height: 6px; margin-bottom: 1rem; }
+.q-bar    { background: #5c6bc0; height: 6px; border-radius: 50px; transition: width 0.4s ease; }
+
+.q-text {
+  font-size: 1rem; font-weight: 600; color: #222;
+  min-height: 3em; line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.q-opts { display: flex; flex-direction: column; gap: 0.6rem; }
+.q-opt {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.88rem; font-weight: 500;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fafafa;
+  cursor: pointer; text-align: left;
+  transition: all 0.18s;
+  color: #333;
+}
+.q-opt:hover:not(:disabled) { border-color: #5c6bc0; background: #f0f2ff; }
+.q-opt.correct { background: #e8f5e9; border-color: #43a047; color: #1b5e20; font-weight: 600; }
+.q-opt.wrong   { background: #ffebee; border-color: #e53935; color: #b71c1c; }
+.q-opt:disabled { cursor: default; }
+
+.q-footer { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.next-btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem; font-weight: 600;
+  padding: 0.55rem 1.3rem;
+  border: none; border-radius: 8px;
+  background: #5c6bc0; color: #fff;
+  cursor: pointer; display: none;
+  transition: opacity 0.2s;
+}
+.next-btn:hover { opacity: 0.85; }
+
+.q-result { text-align: center; padding: 1rem 0; }
+.q-result .big { font-size: 3.5rem; font-weight: 700; color: #5c6bc0; line-height: 1; }
+.q-result .label { font-size: 0.85rem; color: #999; font-weight: 500; margin-top: 0.4rem; }
+.q-result .msg { font-size: 0.95rem; color: #444; margin: 0.8rem 0 1.2rem; font-weight: 500; }
+
+/* ==================== MONEY MANAGER ==================== */
+.balance-strip {
+  background: #5c6bc0;
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.2rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.bal-label { font-size: 0.8rem; color: rgba(255,255,255,0.75); font-weight: 500; }
+.bal-amount { font-size: 1.7rem; font-weight: 700; color: #fff; }
+
+.income-exp-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 1rem;
+}
+.mini-stat {
+  border-radius: 10px; padding: 0.8rem;
+  text-align: center;
+}
+.mini-stat.inc { background: #e8f5e9; }
+.mini-stat.exp { background: #ffebee; }
+.mini-stat .ms-label { font-size: 0.7rem; font-weight: 600; color: #999; }
+.mini-stat .ms-val   { font-size: 1.1rem; font-weight: 700; }
+.mini-stat.inc .ms-val { color: #2e7d32; }
+.mini-stat.exp .ms-val { color: #c62828; }
+
+.money-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.money-row2 { display: flex; gap: 8px; }
+.money-select {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem; font-weight: 600;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid #e0e0e0; border-radius: 10px;
+  background: #fafafa; outline: none; cursor: pointer; color: #333;
+  flex-shrink: 0;
+}
+.money-select:focus { border-color: #5c6bc0; }
+
+.txn-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.txn-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.65rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.85rem; font-weight: 500;
+  animation: slideIn 0.3s ease;
+}
+.txn-item.inc { background: #e8f5e9; }
+.txn-item.exp { background: #ffebee; }
+.txn-item .txn-name { color: #444; }
+.txn-item .txn-amt { font-weight: 700; }
+.txn-item.inc .txn-amt { color: #2e7d32; }
+.txn-item.exp .txn-amt { color: #c62828; }
+
+/* ==================== BIRTHDAY ==================== */
+.bday-form { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.bday-form .field { flex: 1; }
+.bday-form .btn {
+  width: auto; padding: 0.65rem 1rem;
+  background: #ec407a; color: #fff;
+  border-radius: 10px; white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.countdown-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 1rem;
+}
+.cd-box {
+  border: 1.5px solid #e8eaf6;
+  border-radius: 12px; padding: 1rem 0.5rem;
+  text-align: center; background: #fafafa;
+}
+.cd-num {
+  font-size: 1.8rem; font-weight: 700; color: #5c6bc0;
+  display: block; line-height: 1;
+}
+.cd-lbl {
+  font-size: 0.65rem; font-weight: 600; color: #aaa;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-top: 4px; display: block;
+}
+
+.bday-msg-box {
+  background: #f5f7ff; border-radius: 10px;
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem; font-weight: 500; color: #666;
+  text-align: center; min-height: 2.5em;
+  display: flex; align-items: center; justify-content: center;
+}
+.bday-msg-box.party { background: #fce4ec; color: #c2185b; font-weight: 700; font-size: 1rem; }
+
+/* ==================== WORD COUNTER ==================== */
+.word-area {
+  width: 100%;
+  min-height: 150px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem; font-weight: 400; color: #333;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid #e0e0e0; border-radius: 10px;
+  background: #fafafa; outline: none; resize: vertical;
+  line-height: 1.7;
+  transition: border-color 0.2s;
+}
+.word-area:focus { border-color: #ab47bc; background: #fff; }
+
+.word-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin: 1rem 0;
+}
+.ws-box {
+  border-radius: 10px; padding: 0.9rem 0.5rem;
+  text-align: center; border: 1.5px solid #e8eaf6;
+}
+.ws-num { font-size: 1.6rem; font-weight: 700; display: block; }
+.ws-lbl { font-size: 0.68rem; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.ws-box:nth-child(1) { background: #f3e5f5; } .ws-box:nth-child(1) .ws-num { color: #7b1fa2; }
+.ws-box:nth-child(2) { background: #e3f2fd; } .ws-box:nth-child(2) .ws-num { color: #1565c0; }
+.ws-box:nth-child(3) { background: #e8f5e9; } .ws-box:nth-child(3) .ws-num { color: #2e7d32; }
+
+.word-bottom { display: flex; gap: 8px; }
+.btn-outline {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem; font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  border: 1.5px solid #e0e0e0; border-radius: 10px;
+  background: #fff; color: #888; cursor: pointer;
+  flex: 1; transition: all 0.2s;
+}
+.btn-outline:hover { border-color: #ab47bc; color: #ab47bc; }
+
+/* ==================== ANIMATIONS ==================== */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <h1>My <span>JS</span> Projects</h1>
+  <button class="nav-btn active" data-tab="calc">🧮 Calculator</button>
+  <button class="nav-btn" data-tab="quiz">🧠 Quiz</button>
+  <button class="nav-btn" data-tab="money">💰 Money</button>
+  <button class="nav-btn" data-tab="bday">🎂 Birthday</button>
+  <button class="nav-btn" data-tab="word">📝 Words</button>
+</div>
+
+<div class="main">
+
+  <!-- ======= CALCULATOR ======= -->
+  <div class="panel active" id="calc-panel">
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-icon">🧮</div>
+        <div>
+          <h2>Calculator</h2>
+          <p>Basic arithmetic operations</p>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="calc-screen">
+          <div class="calc-expr" id="calc-expr">&nbsp;</div>
+          <div class="calc-num" id="calc-num">0</div>
+        </div>
+        <div class="calc-grid">
+          <button class="cb clr" onclick="cClear()">AC</button>
+          <button class="cb del" onclick="cDel()">⌫</button>
+          <button class="cb op"  onclick="cIn('%')">%</button>
+          <button class="cb op"  onclick="cIn('/')">÷</button>
+
+          <button class="cb" onclick="cIn('7')">7</button>
+          <button class="cb" onclick="cIn('8')">8</button>
+          <button class="cb" onclick="cIn('9')">9</button>
+          <button class="cb op" onclick="cIn('*')">×</button>
+
+          <button class="cb" onclick="cIn('4')">4</button>
+          <button class="cb" onclick="cIn('5')">5</button>
+          <button class="cb" onclick="cIn('6')">6</button>
+          <button class="cb op" onclick="cIn('-')">−</button>
+
+          <button class="cb" onclick="cIn('1')">1</button>
+          <button class="cb" onclick="cIn('2')">2</button>
+          <button class="cb" onclick="cIn('3')">3</button>
+          <button class="cb op" onclick="cIn('+')">+</button>
+
+          <button class="cb zero" onclick="cIn('0')">0</button>
+          <button class="cb" onclick="cIn('.')">.</button>
+          <button class="cb eq" onclick="cEq()">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= QUIZ ======= -->
+  <div class="panel" id="quiz-panel">
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-icon">🧠</div>
+        <div>
+          <h2>Quiz App</h2>
+          <p>Test your JavaScript knowledge</p>
+        </div>
+      </div>
+      <div class="app-body">
+        <!-- Quiz active -->
+        <div id="q-active">
+          <div class="q-top">
+            <span class="q-count" id="q-count">Question 1 / 8</span>
+            <span class="q-score-tag">Score: <span id="q-score-live">0</span></span>
+          </div>
+          <div class="q-bar-bg"><div class="q-bar" id="q-bar" style="width:0%"></div></div>
+          <div class="q-text" id="q-text"></div>
+          <div class="q-opts" id="q-opts"></div>
+          <div class="q-footer">
+            <button class="next-btn" id="q-next" onclick="qNext()">Next →</button>
+          </div>
+        </div>
+        <!-- Quiz result -->
+        <div class="q-result" id="q-result" style="display:none">
+          <div class="big" id="q-big"></div>
+          <div class="label">out of 8 questions</div>
+          <div class="msg" id="q-msg"></div>
+          <button class="btn btn-primary" onclick="qStart()" style="max-width:200px;margin:0 auto;display:block;">Play Again 🔄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= MONEY ======= -->
+  <div class="panel" id="money-panel">
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-icon">💰</div>
+        <div>
+          <h2>Money Manager</h2>
+          <p>Track income and expenses</p>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="balance-strip">
+          <div>
+            <div class="bal-label">Total Balance</div>
+            <div class="bal-amount">₹ <span id="m-bal">0</span></div>
+          </div>
+          <div style="font-size:1.8rem">💳</div>
+        </div>
+        <div class="income-exp-row">
+          <div class="mini-stat inc">
+            <div class="ms-label">Income</div>
+            <div class="ms-val">₹ <span id="m-inc">0</span></div>
+          </div>
+          <div class="mini-stat exp">
+            <div class="ms-label">Expense</div>
+            <div class="ms-val">₹ <span id="m-exp">0</span></div>
+          </div>
+        </div>
+        <div class="money-form">
+          <div class="money-row2">
+            <select class="money-select" id="m-type">
+              <option value="inc">Income</option>
+              <option value="exp">Expense</option>
+            </select>
+            <input class="field" id="m-desc" type="text" placeholder="Description (e.g. Pocket money)">
+          </div>
+          <input class="field" id="m-amt" type="number" placeholder="Amount in ₹" min="1">
+          <button class="btn btn-primary" onclick="mAdd()">+ Add Transaction</button>
+        </div>
+        <div class="txn-list" id="m-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= BIRTHDAY ======= -->
+  <div class="panel" id="bday-panel">
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-icon">🎂</div>
+        <div>
+          <h2>Birthday Countdown</h2>
+          <p>Days until your next birthday</p>
+        </div>
+      </div>
+      <div class="app-body">
+        <label style="font-size:0.8rem;font-weight:600;color:#888;display:block;margin-bottom:6px;">Enter your birthday</label>
+        <div class="bday-form">
+          <input class="field" type="date" id="b-date">
+          <button class="btn" onclick="bSet()">Set 🎉</button>
+        </div>
+        <div class="countdown-grid">
+          <div class="cd-box"><span class="cd-num" id="b-d">--</span><span class="cd-lbl">Days</span></div>
+          <div class="cd-box"><span class="cd-num" id="b-h">--</span><span class="cd-lbl">Hours</span></div>
+          <div class="cd-box"><span class="cd-num" id="b-m">--</span><span class="cd-lbl">Mins</span></div>
+          <div class="cd-box"><span class="cd-num" id="b-s">--</span><span class="cd-lbl">Secs</span></div>
+        </div>
+        <div class="bday-msg-box" id="b-msg">Set your birthday above to start the countdown 🎈</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= WORD COUNTER ======= -->
+  <div class="panel" id="word-panel">
+    <div class="app-card">
+      <div class="app-header">
+        <div class="app-icon">📝</div>
+        <div>
+          <h2>Word Counter</h2>
+          <p>Count words, characters & lines</p>
+        </div>
+      </div>
+      <div class="app-body">
+        <textarea class="word-area" id="w-area" placeholder="Start typing here..."></textarea>
+        <div class="word-stats">
+          <div class="ws-box"><span class="ws-num" id="w-words">0</span><span class="ws-lbl">Words</span></div>
+          <div class="ws-box"><span class="ws-num" id="w-chars">0</span><span class="ws-lbl">Characters</span></div>
+          <div class="ws-box"><span class="ws-num" id="w-lines">0</span><span class="ws-lbl">Lines</span></div>
+        </div>
+        <div class="word-bottom">
+          <button class="btn-outline" onclick="wClear()">Clear text</button>
+          <button class="btn-outline" onclick="wCopy()">Copy text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+
+
+</body>
+</html>
